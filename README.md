@@ -7,7 +7,7 @@ Syed Areeb Hussain (22k-4042), Moosa Memon (22k-4067)
 An OWL 2 ontology of diseases, symptoms, treatments and patients, built with
 Owlready2 and reasoned over with the Pellet DL reasoner and SWRL rules. On top
 of the knowledge base sit a diagnosis assistant and a SPARQL analytics report.
-It follows the proposal (`krr_PP.docx`): ontologies used for semantic reasoning,
+Ontologies used for semantic reasoning,
 inference and analytics in healthcare / personalized diagnostics.
 
 > **Disclaimer:** this is an educational project, not a medical device. Its output
