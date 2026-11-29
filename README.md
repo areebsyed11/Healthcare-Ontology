@@ -1,6 +1,7 @@
 # Ontology-based Analytics: Healthcare Diagnosis System
 
 **Knowledge Representation & Reasoning, semester project**
+
 Syed Areeb Hussain (22k-4042), Moosa Memon (22k-4067)
 
 An OWL 2 ontology of diseases, symptoms, treatments and patients, built with
