@@ -1,0 +1,2392 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://test.org/healthcare.owl"
+         xmlns="http://test.org/healthcare.owl#"
+         xmlns:swrl="http://www.w3.org/2003/11/swrl#">
+
+<owl:Ontology rdf:about="http://test.org/healthcare.owl"/>
+
+<owl:ObjectProperty rdf:about="#has_symptom">
+  <rdfs:domain rdf:resource="#Patient"/>
+  <rdfs:range rdf:resource="#Symptom"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#has_diagnosis">
+  <rdfs:domain rdf:resource="#Patient"/>
+  <rdfs:range rdf:resource="#Disease"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#recommends_treatment">
+  <rdfs:domain rdf:resource="#Disease"/>
+  <rdfs:range rdf:resource="#Treatment"/>
+  <owl:inverseOf rdf:resource="#is_treatment_for"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#has_identifying_symptom">
+  <rdfs:domain rdf:resource="#Disease"/>
+  <rdfs:range rdf:resource="#Symptom"/>
+  <owl:inverseOf rdf:resource="#is_symptom_of"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#is_symptom_of">
+  <rdfs:domain rdf:resource="#Symptom"/>
+  <rdfs:range rdf:resource="#Disease"/>
+  <owl:inverseOf rdf:resource="#has_identifying_symptom"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#is_treatment_for">
+  <rdfs:domain rdf:resource="#Treatment"/>
+  <rdfs:range rdf:resource="#Disease"/>
+  <owl:inverseOf rdf:resource="#recommends_treatment"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#is_variant_of">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#Symptom"/>
+  <rdfs:range rdf:resource="#Symptom"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#suggested_treatment">
+  <rdfs:domain rdf:resource="#Patient"/>
+  <rdfs:range rdf:resource="#Treatment"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="#has_diagnosis"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="#recommends_treatment"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#is_contagious">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Disease"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#caused_by">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Disease"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#has_age">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Patient"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="#Disease">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A medical condition that affects the normal functioning of the body.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Symptom">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">An observable sign or complaint indicating a possible disease.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Treatment">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A medication, therapy or lifestyle change used to manage a disease.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Patient">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A person presenting with one or more symptoms.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#InfectiousDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+  <owl:disjointWith rdf:resource="#NonCommunicableDisease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NonCommunicableDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#RespiratoryDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#VectorBorneDisease">
+  <rdfs:subClassOf rdf:resource="#InfectiousDisease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#GastrointestinalDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#SkinDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NeurologicalDisease">
+  <rdfs:subClassOf rdf:resource="#NonCommunicableDisease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ChronicDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#MetabolicDisease">
+  <rdfs:subClassOf rdf:resource="#NonCommunicableDisease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#CardiovascularDisease">
+  <rdfs:subClassOf rdf:resource="#NonCommunicableDisease"/>
+</owl:Class>
+
+<owl:Class rdf:about="#FeverSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#RespiratorySymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#GastrointestinalSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#SkinSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NeurologicalSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#CardiovascularSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#MetabolicSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#EyeSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#GeneralSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+</owl:Class>
+
+<owl:Class rdf:about="#RedFlagSymptom">
+  <rdfs:subClassOf rdf:resource="#Symptom"/>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A symptom that warrants prompt medical attention.</rdfs:comment>
+</owl:Class>
+
+<owl:Class rdf:about="#Medication">
+  <rdfs:subClassOf rdf:resource="#Treatment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#SupportiveCare">
+  <rdfs:subClassOf rdf:resource="#Treatment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#LifestyleChange">
+  <rdfs:subClassOf rdf:resource="#Treatment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ContagiousDisease">
+  <rdfs:subClassOf rdf:resource="#Disease"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Disease"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#is_contagious"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ViralDisease">
+  <rdfs:subClassOf rdf:resource="#InfectiousDisease"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Disease"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#caused_by"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#BacterialDisease">
+  <rdfs:subClassOf rdf:resource="#InfectiousDisease"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Disease"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#caused_by"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bacteria</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ParasiticDisease">
+  <rdfs:subClassOf rdf:resource="#InfectiousDisease"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Disease"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#caused_by"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Parasite</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#FebrilePatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_symptom"/>
+          <owl:someValuesFrom rdf:resource="#FeverSymptom"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#RespiratoryPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_symptom"/>
+          <owl:someValuesFrom rdf:resource="#RespiratorySymptom"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#UrgentCarePatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_symptom"/>
+          <owl:someValuesFrom rdf:resource="#RedFlagSymptom"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#DiagnosedPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_diagnosis"/>
+          <owl:someValuesFrom rdf:resource="#Disease"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#IsolationRequiredPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_diagnosis"/>
+          <owl:someValuesFrom rdf:resource="#ContagiousDisease"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ChronicCarePatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_diagnosis"/>
+          <owl:someValuesFrom rdf:resource="#ChronicDisease"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#PediatricPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_age"/>
+          <owl:someValuesFrom>
+            <rdfs:Datatype>
+              <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+              <owl:withRestrictions>
+                <rdf:Description>
+                  <rdf:first>
+                    <rdf:Description>
+                      <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">12</xsd:maxInclusive>
+                    </rdf:Description>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </owl:withRestrictions>
+            </rdfs:Datatype>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#ElderlyPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Patient"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#has_age"/>
+          <owl:someValuesFrom>
+            <rdfs:Datatype>
+              <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+              <owl:withRestrictions>
+                <rdf:Description>
+                  <rdf:first>
+                    <rdf:Description>
+                      <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">65</xsd:minInclusive>
+                    </rdf:Description>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </owl:withRestrictions>
+            </rdfs:Datatype>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+</owl:Class>
+
+<owl:Class rdf:about="#HighRiskPatient">
+  <rdfs:subClassOf rdf:resource="#Patient"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="#ElderlyPatient"/>
+            <rdf:Description rdf:about="#PediatricPatient"/>
+          </owl:unionOf>
+        </owl:Class>
+        <rdf:Description rdf:about="#IsolationRequiredPatient"/>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Elderly or pediatric patient diagnosed with a contagious disease.</rdfs:comment>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#Fever">
+  <rdf:type rdf:resource="#FeverSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fever</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#HighFever">
+  <rdf:type rdf:resource="#FeverSymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <is_variant_of rdf:resource="#Fever"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">High Fever</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ProlongedFever">
+  <rdf:type rdf:resource="#FeverSymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <is_variant_of rdf:resource="#Fever"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Prolonged Fever</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Chills">
+  <rdf:type rdf:resource="#FeverSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chills</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Sweating">
+  <rdf:type rdf:resource="#FeverSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sweating</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Cough">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cough</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#MildCough">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <is_variant_of rdf:resource="#Cough"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mild Cough</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DryCough">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <is_variant_of rdf:resource="#Cough"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dry Cough</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CoughWithPhlegm">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <is_variant_of rdf:resource="#Cough"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cough With Phlegm</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CoughAtNight">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <is_variant_of rdf:resource="#Cough"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cough At Night</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ShortnessOfBreath">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Shortness Of Breath</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Wheezing">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Wheezing</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ChestTightness">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chest Tightness</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#RunnyNose">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Runny Nose</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Sneezing">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sneezing</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SoreThroat">
+  <rdf:type rdf:resource="#RespiratorySymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sore Throat</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Nausea">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nausea</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Vomiting">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vomiting</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Diarrhea">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diarrhea</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#StomachCramps">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <is_variant_of rdf:resource="#AbdominalPain"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Stomach Cramps</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AbdominalPain">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Abdominal Pain</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#BurningStomachPain">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <is_variant_of rdf:resource="#AbdominalPain"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Burning Stomach Pain</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Bloating">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bloating</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Indigestion">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Indigestion</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LossOfAppetite">
+  <rdf:type rdf:resource="#GastrointestinalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Loss Of Appetite</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Rash">
+  <rdf:type rdf:resource="#SkinSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Rash</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ItchyRash">
+  <rdf:type rdf:resource="#SkinSymptom"/>
+  <is_variant_of rdf:resource="#Rash"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Itchy Rash</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#FullBodyRash">
+  <rdf:type rdf:resource="#SkinSymptom"/>
+  <is_variant_of rdf:resource="#Rash"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Full Body Rash</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SlowHealingSores">
+  <rdf:type rdf:resource="#SkinSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Slow Healing Sores</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Headache">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Headache</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SevereHeadache">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <is_variant_of rdf:resource="#Headache"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe Headache</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SensitivityToLight">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sensitivity To Light</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#VisualAura">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Visual Aura</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LossOfTaste">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Loss Of Taste</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#LossOfSmell">
+  <rdf:type rdf:resource="#NeurologicalSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Loss Of Smell</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ChestPain">
+  <rdf:type rdf:resource="#CardiovascularSymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chest Pain</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#HighBloodPressure">
+  <rdf:type rdf:resource="#CardiovascularSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">High Blood Pressure</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ExcessiveThirst">
+  <rdf:type rdf:resource="#MetabolicSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Excessive Thirst</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#FrequentUrination">
+  <rdf:type rdf:resource="#MetabolicSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Frequent Urination</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ExtremeHunger">
+  <rdf:type rdf:resource="#MetabolicSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Extreme Hunger</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#PainBehindEyes">
+  <rdf:type rdf:resource="#EyeSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Pain Behind Eyes</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#RedEyes">
+  <rdf:type rdf:resource="#EyeSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Red Eyes</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#BlurredVision">
+  <rdf:type rdf:resource="#EyeSymptom"/>
+  <is_variant_of rdf:resource="#VisionProblems"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Blurred Vision</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#VisionProblems">
+  <rdf:type rdf:resource="#EyeSymptom"/>
+  <rdf:type rdf:resource="#RedFlagSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vision Problems</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#BodyAche">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Body Ache</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Fatigue">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fatigue</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Weakness">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Weakness</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SevereJointPain">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe Joint Pain</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Paracetamol">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Paracetamol</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antiviral_Meds">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antiviral Meds</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antivirals">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antivirals</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antibiotics">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antibiotics</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Inhaler">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Inhaler</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Steroids">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Steroids</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antimalarial_Drugs">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antimalarial Drugs</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Pain_Relief_No_Aspirin">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Pain Relief No Aspirin</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antacids">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antacids</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Antihistamines">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Antihistamines</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CalamineLotion">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Calamine Lotion</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#VitaminA">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Vitamin A</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Painkillers">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Painkillers</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Anti_Nausea_Meds">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Anti Nausea Meds</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Insulin_or_Metformin">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Insulin or Metformin</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#ACE_Inhibitors">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ACE Inhibitors</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Decongestants">
+  <rdf:type rdf:resource="#Medication"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Decongestants</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Rest">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Rest</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Fluids">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fluids</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Warm_Fluids">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Warm Fluids</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Hydration">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hydration</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Oral_Rehydration">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Oral Rehydration</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Monitor_Oxygen">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Monitor Oxygen</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Oxygen_Therapy">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Oxygen Therapy</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Isolation">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Isolation</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DarkRoomRest">
+  <rdf:type rdf:resource="#SupportiveCare"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dark Room Rest</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Avoid_Triggers">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Avoid Triggers</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Bland_Diet">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bland Diet</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Dietary_Changes">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dietary Changes</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Avoid_Spicy_Food">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Avoid Spicy Food</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Diet_Control">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diet Control</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Exercise">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Exercise</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Lifestyle_Changes">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Lifestyle Changes</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Low_Salt_Diet">
+  <rdf:type rdf:resource="#LifestyleChange"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Low Salt Diet</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Flu">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#RespiratoryDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#Fever"/>
+  <has_identifying_symptom rdf:resource="#Cough"/>
+  <has_identifying_symptom rdf:resource="#BodyAche"/>
+  <has_identifying_symptom rdf:resource="#Fatigue"/>
+  <has_identifying_symptom rdf:resource="#SoreThroat"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <recommends_treatment rdf:resource="#Fluids"/>
+  <recommends_treatment rdf:resource="#Paracetamol"/>
+  <recommends_treatment rdf:resource="#Antiviral_Meds"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Flu</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Influenza: an acute viral infection of the respiratory tract.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CommonCold">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#RespiratoryDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#RunnyNose"/>
+  <has_identifying_symptom rdf:resource="#Sneezing"/>
+  <has_identifying_symptom rdf:resource="#SoreThroat"/>
+  <has_identifying_symptom rdf:resource="#MildCough"/>
+  <recommends_treatment rdf:resource="#Warm_Fluids"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <recommends_treatment rdf:resource="#Decongestants"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Common Cold</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A mild viral infection of the nose and throat.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#COVID19">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#RespiratoryDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#Fever"/>
+  <has_identifying_symptom rdf:resource="#DryCough"/>
+  <has_identifying_symptom rdf:resource="#LossOfTaste"/>
+  <has_identifying_symptom rdf:resource="#LossOfSmell"/>
+  <has_identifying_symptom rdf:resource="#ShortnessOfBreath"/>
+  <recommends_treatment rdf:resource="#Isolation"/>
+  <recommends_treatment rdf:resource="#Monitor_Oxygen"/>
+  <recommends_treatment rdf:resource="#Antivirals"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">COVID19</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Infection caused by the SARS-CoV-2 coronavirus.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Pneumonia">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#RespiratoryDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#HighFever"/>
+  <has_identifying_symptom rdf:resource="#Chills"/>
+  <has_identifying_symptom rdf:resource="#CoughWithPhlegm"/>
+  <has_identifying_symptom rdf:resource="#ChestPain"/>
+  <has_identifying_symptom rdf:resource="#ShortnessOfBreath"/>
+  <recommends_treatment rdf:resource="#Antibiotics"/>
+  <recommends_treatment rdf:resource="#Oxygen_Therapy"/>
+  <recommends_treatment rdf:resource="#Fluids"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Pneumonia</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Infection that inflames the air sacs of the lungs.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bacteria</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Asthma">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#RespiratoryDisease"/>
+  <rdf:type rdf:resource="#ChronicDisease"/>
+  <rdf:type rdf:resource="#NonCommunicableDisease"/>
+  <has_identifying_symptom rdf:resource="#Wheezing"/>
+  <has_identifying_symptom rdf:resource="#ShortnessOfBreath"/>
+  <has_identifying_symptom rdf:resource="#ChestTightness"/>
+  <has_identifying_symptom rdf:resource="#CoughAtNight"/>
+  <recommends_treatment rdf:resource="#Inhaler"/>
+  <recommends_treatment rdf:resource="#Avoid_Triggers"/>
+  <recommends_treatment rdf:resource="#Steroids"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Asthma</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chronic inflammation and narrowing of the airways.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NonInfectious</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Malaria">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#VectorBorneDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#HighFever"/>
+  <has_identifying_symptom rdf:resource="#Chills"/>
+  <has_identifying_symptom rdf:resource="#Sweating"/>
+  <has_identifying_symptom rdf:resource="#Headache"/>
+  <has_identifying_symptom rdf:resource="#Nausea"/>
+  <recommends_treatment rdf:resource="#Antimalarial_Drugs"/>
+  <recommends_treatment rdf:resource="#Hydration"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Malaria</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mosquito-borne parasitic infection (Plasmodium).</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Parasite</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Dengue">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#VectorBorneDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#HighFever"/>
+  <has_identifying_symptom rdf:resource="#SevereJointPain"/>
+  <has_identifying_symptom rdf:resource="#PainBehindEyes"/>
+  <has_identifying_symptom rdf:resource="#Rash"/>
+  <has_identifying_symptom rdf:resource="#Vomiting"/>
+  <recommends_treatment rdf:resource="#Hydration"/>
+  <recommends_treatment rdf:resource="#Pain_Relief_No_Aspirin"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dengue</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mosquito-borne viral infection, also called break-bone fever.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Typhoid">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#GastrointestinalDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#ProlongedFever"/>
+  <has_identifying_symptom rdf:resource="#AbdominalPain"/>
+  <has_identifying_symptom rdf:resource="#Weakness"/>
+  <has_identifying_symptom rdf:resource="#Headache"/>
+  <recommends_treatment rdf:resource="#Antibiotics"/>
+  <recommends_treatment rdf:resource="#Hydration"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Typhoid</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Salmonella Typhi infection spread through contaminated food or water.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bacteria</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#FoodPoisoning">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#GastrointestinalDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#Nausea"/>
+  <has_identifying_symptom rdf:resource="#Vomiting"/>
+  <has_identifying_symptom rdf:resource="#Diarrhea"/>
+  <has_identifying_symptom rdf:resource="#StomachCramps"/>
+  <has_identifying_symptom rdf:resource="#Fever"/>
+  <recommends_treatment rdf:resource="#Oral_Rehydration"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <recommends_treatment rdf:resource="#Bland_Diet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Food Poisoning</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Illness from eating contaminated food.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bacteria</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Gastritis">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#GastrointestinalDisease"/>
+  <rdf:type rdf:resource="#NonCommunicableDisease"/>
+  <has_identifying_symptom rdf:resource="#BurningStomachPain"/>
+  <has_identifying_symptom rdf:resource="#Nausea"/>
+  <has_identifying_symptom rdf:resource="#Bloating"/>
+  <has_identifying_symptom rdf:resource="#Indigestion"/>
+  <recommends_treatment rdf:resource="#Antacids"/>
+  <recommends_treatment rdf:resource="#Dietary_Changes"/>
+  <recommends_treatment rdf:resource="#Avoid_Spicy_Food"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Gastritis</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Inflammation of the stomach lining.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NonInfectious</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Chickenpox">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#SkinDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#Fever"/>
+  <has_identifying_symptom rdf:resource="#ItchyRash"/>
+  <has_identifying_symptom rdf:resource="#Fatigue"/>
+  <has_identifying_symptom rdf:resource="#LossOfAppetite"/>
+  <recommends_treatment rdf:resource="#CalamineLotion"/>
+  <recommends_treatment rdf:resource="#Isolation"/>
+  <recommends_treatment rdf:resource="#Antihistamines"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chickenpox</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Highly contagious varicella-zoster virus infection with itchy blisters.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Measles">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#SkinDisease"/>
+  <rdf:type rdf:resource="#InfectiousDisease"/>
+  <has_identifying_symptom rdf:resource="#HighFever"/>
+  <has_identifying_symptom rdf:resource="#Cough"/>
+  <has_identifying_symptom rdf:resource="#RunnyNose"/>
+  <has_identifying_symptom rdf:resource="#FullBodyRash"/>
+  <has_identifying_symptom rdf:resource="#RedEyes"/>
+  <recommends_treatment rdf:resource="#VitaminA"/>
+  <recommends_treatment rdf:resource="#Rest"/>
+  <recommends_treatment rdf:resource="#Fluids"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Measles</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Highly contagious viral disease with a full-body rash.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Virus</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Migraine">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#NeurologicalDisease"/>
+  <rdf:type rdf:resource="#ChronicDisease"/>
+  <rdf:type rdf:resource="#NonCommunicableDisease"/>
+  <has_identifying_symptom rdf:resource="#SevereHeadache"/>
+  <has_identifying_symptom rdf:resource="#Nausea"/>
+  <has_identifying_symptom rdf:resource="#SensitivityToLight"/>
+  <has_identifying_symptom rdf:resource="#VisualAura"/>
+  <recommends_treatment rdf:resource="#DarkRoomRest"/>
+  <recommends_treatment rdf:resource="#Painkillers"/>
+  <recommends_treatment rdf:resource="#Anti_Nausea_Meds"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Migraine</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Recurrent, often one-sided, throbbing headaches.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NonInfectious</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Diabetes_Type2">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#MetabolicDisease"/>
+  <rdf:type rdf:resource="#ChronicDisease"/>
+  <rdf:type rdf:resource="#NonCommunicableDisease"/>
+  <has_identifying_symptom rdf:resource="#ExcessiveThirst"/>
+  <has_identifying_symptom rdf:resource="#FrequentUrination"/>
+  <has_identifying_symptom rdf:resource="#ExtremeHunger"/>
+  <has_identifying_symptom rdf:resource="#BlurredVision"/>
+  <has_identifying_symptom rdf:resource="#SlowHealingSores"/>
+  <recommends_treatment rdf:resource="#Insulin_or_Metformin"/>
+  <recommends_treatment rdf:resource="#Diet_Control"/>
+  <recommends_treatment rdf:resource="#Exercise"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diabetes Type2</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chronic condition affecting how the body regulates blood sugar.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NonInfectious</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Hypertension">
+  <rdf:type rdf:resource="#Disease"/>
+  <rdf:type rdf:resource="#CardiovascularDisease"/>
+  <rdf:type rdf:resource="#ChronicDisease"/>
+  <rdf:type rdf:resource="#NonCommunicableDisease"/>
+  <has_identifying_symptom rdf:resource="#HighBloodPressure"/>
+  <has_identifying_symptom rdf:resource="#SevereHeadache"/>
+  <has_identifying_symptom rdf:resource="#Fatigue"/>
+  <has_identifying_symptom rdf:resource="#VisionProblems"/>
+  <has_identifying_symptom rdf:resource="#ChestPain"/>
+  <recommends_treatment rdf:resource="#Lifestyle_Changes"/>
+  <recommends_treatment rdf:resource="#ACE_Inhibitors"/>
+  <recommends_treatment rdf:resource="#Low_Salt_Diet"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hypertension</rdfs:label>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Persistently elevated blood pressure in the arteries.</rdfs:comment>
+  <is_contagious rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</is_contagious>
+  <caused_by rdf:datatype="http://www.w3.org/2001/XMLSchema#string">NonInfectious</caused_by>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Ali">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#Fever"/>
+  <has_symptom rdf:resource="#Cough"/>
+  <has_symptom rdf:resource="#BodyAche"/>
+  <has_symptom rdf:resource="#Fatigue"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ali</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">34</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Sara">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#HighFever"/>
+  <has_symptom rdf:resource="#CoughWithPhlegm"/>
+  <has_symptom rdf:resource="#ChestPain"/>
+  <has_symptom rdf:resource="#ShortnessOfBreath"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sara</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">70</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Ahmed">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#Fever"/>
+  <has_symptom rdf:resource="#ItchyRash"/>
+  <has_symptom rdf:resource="#Fatigue"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ahmed</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Fatima">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#ExcessiveThirst"/>
+  <has_symptom rdf:resource="#FrequentUrination"/>
+  <has_symptom rdf:resource="#BlurredVision"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fatima</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">45</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Bilal">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#HighFever"/>
+  <has_symptom rdf:resource="#SevereJointPain"/>
+  <has_symptom rdf:resource="#PainBehindEyes"/>
+  <has_symptom rdf:resource="#Rash"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bilal</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">27</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Zara">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#SevereHeadache"/>
+  <has_symptom rdf:resource="#SensitivityToLight"/>
+  <has_symptom rdf:resource="#Nausea"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Zara</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</has_age>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Patient_Usman">
+  <rdf:type rdf:resource="#Patient"/>
+  <has_symptom rdf:resource="#DryCough"/>
+  <has_symptom rdf:resource="#Fever"/>
+  <has_symptom rdf:resource="#LossOfSmell"/>
+  <has_symptom rdf:resource="#ShortnessOfBreath"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Usman</rdfs:label>
+  <has_age rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">52</has_age>
+</owl:NamedIndividual>
+
+<swrl:Variable rdf:about="urn:swrl#p"/>
+
+<swrl:Variable rdf:about="urn:swrl#s"/>
+
+<swrl:Variable rdf:about="urn:swrl#g"/>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#HighBloodPressure"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Hypertension"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Hypertension: HighBloodPressure</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#ExcessiveThirst"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#FrequentUrination"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Diabetes_Type2"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Diabetes_Type2: ExcessiveThirst + FrequentUrination</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#SevereHeadache"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#VisualAura"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Migraine"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Migraine: SevereHeadache + VisualAura</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#SevereHeadache"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#SensitivityToLight"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Migraine"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Migraine: SevereHeadache + SensitivityToLight</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#FullBodyRash"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#RedEyes"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Measles"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Measles: FullBodyRash + RedEyes</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#FullBodyRash"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#HighFever"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Measles"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Measles: FullBodyRash + HighFever</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#ItchyRash"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Fever"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Chickenpox"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Chickenpox: ItchyRash + Fever</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#BurningStomachPain"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Bloating"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Gastritis"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Gastritis: BurningStomachPain + Bloating</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#BurningStomachPain"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Indigestion"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Gastritis"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Gastritis: BurningStomachPain + Indigestion</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Diarrhea"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#StomachCramps"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#FoodPoisoning"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for FoodPoisoning: Diarrhea + StomachCramps</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Diarrhea"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Vomiting"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#FoodPoisoning"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for FoodPoisoning: Diarrhea + Vomiting</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#ProlongedFever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#AbdominalPain"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Typhoid"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Typhoid: ProlongedFever + AbdominalPain</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#HighFever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#PainBehindEyes"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Dengue"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Dengue: HighFever + PainBehindEyes</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#HighFever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#SevereJointPain"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Dengue"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Dengue: HighFever + SevereJointPain</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#HighFever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Chills"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                      <swrl:argument2 rdf:resource="#Sweating"/>
+                    </swrl:IndividualPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Malaria"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Malaria: HighFever + Chills + Sweating</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Wheezing"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#ChestTightness"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Asthma"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Asthma: Wheezing + ChestTightness</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Wheezing"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#ShortnessOfBreath"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Asthma"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Asthma: Wheezing + ShortnessOfBreath</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#CoughWithPhlegm"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#ChestPain"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Pneumonia"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Pneumonia: CoughWithPhlegm + ChestPain</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#CoughWithPhlegm"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#HighFever"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Pneumonia"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Pneumonia: CoughWithPhlegm + HighFever</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Fever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#LossOfSmell"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#COVID19"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for COVID19: Fever + LossOfSmell</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Fever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#LossOfTaste"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#COVID19"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for COVID19: Fever + LossOfTaste</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#RunnyNose"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Sneezing"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#CommonCold"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for CommonCold: RunnyNose + Sneezing</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="#Fever"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                  <swrl:argument2 rdf:resource="#Cough"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#p"/>
+                      <swrl:argument2 rdf:resource="#BodyAche"/>
+                    </swrl:IndividualPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_diagnosis"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="#Flu"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Diagnosis rule for Flu: Fever + Cough + BodyAche</rdfs:comment>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Patient"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+              <swrl:argument1 rdf:resource="urn:swrl#p"/>
+              <swrl:argument2 rdf:resource="urn:swrl#s"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:IndividualPropertyAtom>
+                  <swrl:propertyPredicate rdf:resource="#is_variant_of"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#s"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#g"/>
+                </swrl:IndividualPropertyAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#has_symptom"/>
+          <swrl:argument1 rdf:resource="urn:swrl#p"/>
+          <swrl:argument2 rdf:resource="urn:swrl#g"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+  <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Symptom generalisation</rdfs:comment>
+</swrl:Imp>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Disease"/>
+    <rdf:Description rdf:about="#Symptom"/>
+    <rdf:Description rdf:about="#Treatment"/>
+    <rdf:Description rdf:about="#Patient"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology Diagnosis System</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --panel: #ffffff; --text: #1d2433; --muted: #64708a;
+    --border: #e2e7f0; --accent: #2f6fde; --accent-soft: #e6eefc;
+    --ok: #1f9d6b; --ok-soft: #e3f6ee; --warn: #c27a06; --warn-soft: #fff4dc;
+    --danger: #d23f3f; --danger-soft: #fde8e8; --chip: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --panel: #1a1f29; --text: #e6e9ef; --muted: #98a2b8;
+      --border: #2a3140; --accent: #6a9cff; --accent-soft: #22304d;
+      --ok: #45c08d; --ok-soft: #173328; --warn: #f0b443; --warn-soft: #3a2e14;
+      --danger: #ff7070; --danger-soft: #3d1d1f; --chip: #242b38;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+         padding: 14px 0; flex-wrap: wrap; }
+  h1 { font-size: 19px; margin: 0; }
+  h1 small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; color: var(--muted); padding: 8px 14px;
+               border-radius: 8px; font: inherit; cursor: pointer; }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .disclaimer { background: var(--warn-soft); color: var(--text); border: 1px solid var(--border);
+                border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 8px;
+                margin: 16px 0; font-size: 13.5px; white-space: pre-line; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+           padding: 18px; margin-bottom: 16px; }
+  .panel h2 { font-size: 16px; margin: 0 0 12px; }
+  .grid2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type=text], input[type=number] { font: inherit; padding: 8px 10px; border-radius: 8px;
+           border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  #search { flex: 1; min-width: 160px; }
+  #age { width: 90px; }
+  .group { margin-bottom: 10px; }
+  .group h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+              color: var(--muted); margin: 0 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid transparent; background: var(--chip); color: var(--text);
+          padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .chip.on { background: var(--accent); color: #fff; }
+  .chip.flag::after { content: " !"; color: var(--danger); font-weight: 700; }
+  .chip.on.flag::after { color: #fff; }
+  .selected { min-height: 34px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+              padding: 8px; border: 1px dashed var(--border); border-radius: 8px; margin-bottom: 12px; }
+  .selected .empty { color: var(--muted); font-size: 13.5px; }
+  .btn { border: 0; background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 8px;
+         font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--chip); color: var(--text); font-weight: 500; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--muted); }
+  .alert { padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; }
+  .alert.danger { background: var(--danger-soft); border-left: 4px solid var(--danger); }
+  .alert.warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .alert.info { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .alert.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .card .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .card .name { font-weight: 650; font-size: 15.5px; }
+  .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .bar { height: 7px; background: var(--chip); border-radius: 99px; overflow: hidden; margin: 6px 0 8px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .card.confirmed .bar > i { background: var(--ok); }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px;
+         background: var(--chip); color: var(--muted); margin: 2px 4px 2px 0; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .tag.bad { background: var(--danger-soft); color: var(--danger); }
+  .kv { font-size: 13.5px; margin: 2px 0; }
+  .kv b { color: var(--muted); font-weight: 500; display: inline-block; min-width: 96px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .hbar { display: grid; grid-template-columns: 170px 1fr 36px; gap: 8px; align-items: center;
+          font-size: 13.5px; margin: 4px 0; }
+  .hbar .track { height: 10px; background: var(--chip); border-radius: 99px; overflow: hidden; }
+  .hbar .track i { display: block; height: 100%; background: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat .n { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 12.5px; color: var(--muted); }
+  .cards3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  code { font-size: 12px; background: var(--chip); padding: 2px 6px; border-radius: 5px;
+         display: block; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+  .hidden { display: none; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border);
+             border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
+             vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>Ontology-based Diagnosis System
+      <small>KRR project: OWL ontology, Pellet reasoner, SWRL rules, SPARQL analytics</small></h1>
+    <nav id="tabs">
+      <button data-tab="diagnose" class="active">Diagnose</button>
+      <button data-tab="patients">Sample patients</button>
+      <button data-tab="diseases">Knowledge base</button>
+      <button data-tab="analytics">Analytics</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="disclaimer">{{ disclaimer }}</div>
+
+  <!-- DIAGNOSE -->
+  <section id="tab-diagnose">
+    <div class="grid2">
+      <div class="panel">
+        <h2>1. Pick your symptoms</h2>
+        <div class="controls">
+          <input id="search" type="text" placeholder="Search symptoms...">
+          <input id="age" type="number" min="0" max="120" placeholder="Age">
+        </div>
+        <div class="selected" id="selected"><span class="empty">No symptoms selected yet. Click below.</span></div>
+        <div class="row" style="margin-bottom:14px">
+          <button class="btn" id="go">Diagnose</button>
+          <button class="btn ghost" id="clear">Clear</button>
+          <label class="muted" style="font-size:13.5px"><input type="checkbox" id="useReasoner" checked> Use Pellet reasoner</label>
+        </div>
+        <div id="groups"></div>
+        <p class="muted" style="font-size:12.5px">Symptoms marked <b style="color:var(--danger)">!</b> are red-flag symptoms.</p>
+      </div>
+      <div>
+        <div class="panel" id="resultPanel">
+          <h2>2. Results</h2>
+          <div id="result" class="muted">Select symptoms and press <b>Diagnose</b>. Try examples:
+            <div class="row" style="margin-top:10px" id="examples"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENTS -->
+  <section id="tab-patients" class="hidden">
+    <div class="panel">
+      <h2>Sample patients</h2>
+      <p class="muted" style="margin-top:0">No diagnosis was written into the ontology for these patients.
+        Pellet inferred every diagnosis, risk class and treatment below from SWRL rules, defined classes and a property chain.</p>
+      <div class="cards3" id="patients"></div>
+    </div>
+  </section>
+
+  <!-- DISEASES -->
+  <section id="tab-diseases" class="hidden">
+    <div class="panel">
+      <h2>Knowledge base: diseases</h2>
+      <div class="controls"><input id="dsearch" type="text" placeholder="Filter diseases, symptoms or classes..."></div>
+      <div class="cards3" id="diseases"></div>
+    </div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section id="tab-analytics" class="hidden">
+    <div class="panel"><h2>Ontology size</h2><div class="stats" id="size"></div></div>
+    <div class="grid2">
+      <div class="panel"><h2>Diseases per class (SPARQL, includes inferred classes)</h2><div id="a_classes"></div></div>
+      <div class="panel"><h2>Symptoms shared by the most diseases</h2><div id="a_symptoms"></div></div>
+      <div class="panel"><h2>Most recommended treatments</h2><div id="a_treat"></div></div>
+      <div class="panel"><h2>Symptoms per body system</h2><div id="a_cats"></div></div>
+      <div class="panel"><h2>Contagious diseases (inferred)</h2><div id="a_contagious"></div></div>
+      <div class="panel"><h2>Red-flag symptoms per disease</h2><div id="a_red"></div></div>
+    </div>
+    <div class="panel"><h2>Most similar diseases (Jaccard index over symptoms)</h2><div id="a_sim"></div></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pretty = n => n.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2");
+const selected = new Set();
+let meta = null;
+const loaded = {};
+
+const EXAMPLES = [
+  ["Flu-like", ["Fever", "Cough", "BodyAche", "Fatigue"], ""],
+  ["Elderly, chest", ["HighFever", "CoughWithPhlegm", "ChestPain"], 72],
+  ["Child, rash", ["Fever", "ItchyRash"], 7],
+  ["Tropical fever", ["HighFever", "SevereJointPain", "PainBehindEyes"], 25],
+  ["Headache", ["SevereHeadache", "SensitivityToLight", "Nausea"], 30],
+];
+
+// ---------- tabs ----------
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+  $("#tab-" + b.dataset.tab).classList.remove("hidden");
+  if (!loaded[b.dataset.tab]) { loaded[b.dataset.tab] = true; ({patients: loadPatients, diseases: loadDiseases, analytics: loadAnalytics}[b.dataset.tab] || (()=>{}))(); }
+});
+
+// ---------- symptom picker ----------
+function renderGroups() {
+  const q = $("#search").value.trim().toLowerCase().replace(/\s/g, "");
+  let html = "";
+  for (const [cat, items] of Object.entries(meta.symptom_groups)) {
+    const shown = items.filter(s => !q || s.name.toLowerCase().includes(q) || s.label.toLowerCase().replace(/\s/g,"").includes(q));
+    if (!shown.length) continue;
+    html += `<div class="group"><h3>${esc(pretty(cat).replace(" Symptom", ""))}</h3><div class="chips">` +
+      shown.map(s => `<button class="chip ${selected.has(s.name) ? "on" : ""} ${s.red_flag ? "flag" : ""}" data-s="${esc(s.name)}">${esc(s.label)}</button>`).join("") +
+      `</div></div>`;
+  }
+  $("#groups").innerHTML = html || `<p class="muted">No symptom matches "${esc(q)}".</p>`;
+  document.querySelectorAll("#groups .chip").forEach(c => c.onclick = () => toggle(c.dataset.s));
+}
+function renderSelected() {
+  $("#selected").innerHTML = selected.size
+    ? [...selected].map(s => `<button class="chip on" data-s="${esc(s)}">${esc(pretty(s))} &times;</button>`).join("")
+    : `<span class="empty">No symptoms selected yet. Click below.</span>`;
+  document.querySelectorAll("#selected .chip").forEach(c => c.onclick = () => toggle(c.dataset.s));
+}
+function toggle(s) { selected.has(s) ? selected.delete(s) : selected.add(s); renderSelected(); renderGroups(); }
+$("#search").oninput = renderGroups;
+$("#clear").onclick = () => { selected.clear(); $("#age").value = ""; renderSelected(); renderGroups(); };
+
+$("#examples").innerHTML = EXAMPLES.map((e, i) => `<button class="btn ghost" data-i="${i}">${esc(e[0])}</button>`).join("");
+document.querySelectorAll("#examples button").forEach(b => b.onclick = () => {
+  const [, syms, age] = EXAMPLES[b.dataset.i];
+  selected.clear(); syms.forEach(s => selected.add(s)); $("#age").value = age;
+  renderSelected(); renderGroups(); diagnose();
+});
+
+// ---------- diagnose ----------
+async function diagnose() {
+  if (!selected.size) { $("#result").innerHTML = `<div class="alert warn">Select at least one symptom first.</div>`; return; }
+  const btn = $("#go"); btn.disabled = true;
+  $("#result").innerHTML = `<p><span class="spinner"></span>Running the Pellet reasoner over the ontology and SWRL rules...</p>`;
+  try {
+    const r = await fetch("/api/diagnose", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({symptoms: [...selected], age: $("#age").value, reasoner: $("#useReasoner").checked})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Request failed");
+    $("#result").innerHTML = renderResult(d);
+  } catch (e) {
+    $("#result").innerHTML = `<div class="alert danger">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; }
+}
+$("#go").onclick = diagnose;
+
+const LEVEL = {UrgentCarePatient: "danger", HighRiskPatient: "danger", IsolationRequiredPatient: "warn",
+               ChronicCarePatient: "warn", ElderlyPatient: "warn", PediatricPatient: "warn"};
+
+function renderResult(d) {
+  let h = "";
+  (d.notes || []).forEach(n => h += `<div class="alert info">${esc(n)}</div>`);
+  if (d.reasoner_error) h += `<div class="alert warn">${esc(d.reasoner_error)}</div>`;
+  if (d.logic) {
+    const L = d.logic;
+    h += `<h3 style="font-size:14px;margin:4px 0 6px">Logical inference (Pellet + SWRL)</h3>`;
+    h += L.diagnoses.length
+      ? `<div class="alert ok"><b>Rule-based diagnosis:</b> ${L.diagnoses.map(esc).join(", ")}</div>`
+      : `<div class="alert info">No diagnosis rule fired: the key symptom combination for any disease was not met.</div>`;
+    const important = L.classes.filter(c => LEVEL[c.name]);
+    important.sort((a, b) => (LEVEL[a.name] === "danger" ? -1 : 1));
+    important.forEach(c => h += `<div class="alert ${LEVEL[c.name]}"><b>${esc(pretty(c.name))}:</b> ${esc(c.message)}</div>`);
+    const other = L.classes.filter(c => !LEVEL[c.name]);
+    if (other.length) h += `<div class="kv"><b>Also classified as</b> ${other.map(c => `<span class="tag">${esc(pretty(c.name))}</span>`).join("")}</div>`;
+    if (L.derived_symptoms.length) h += `<div class="kv"><b>Derived symptoms</b> ${L.derived_symptoms.map(s => `<span class="tag">${esc(pretty(s))}</span>`).join("")} <span class="muted" style="font-size:12px">(SWRL generalisation)</span></div>`;
+    if (L.treatments.length) h += `<div class="kv"><b>Suggested care</b> ${L.treatments.map(esc).join(", ")} <span class="muted" style="font-size:12px">(property chain)</span></div>`;
+  }
+  h += `<h3 style="font-size:14px;margin:16px 0 8px">Ranked differential (weighted symptom matching)</h3>`;
+  if (!d.ranked.length) h += `<p class="muted">No disease in the knowledge base matches these symptoms.</p>`;
+  d.ranked.forEach((x, i) => {
+    h += `<div class="card ${x.rule_confirmed ? "confirmed" : ""}">
+      <div class="head"><span class="name">${i + 1}. ${esc(x.label)}</span><span class="pct">${x.confidence}%</span></div>
+      <div class="bar"><i style="width:${x.confidence}%"></i></div>
+      ${x.rule_confirmed ? `<span class="tag ok">Rule-confirmed</span>` : ""}
+      ${x.contagious ? `<span class="tag bad">Contagious</span>` : ""}
+      ${x.classes.map(c => `<span class="tag">${esc(pretty(c))}</span>`).join("")}
+      <div class="muted" style="font-size:13.5px;margin:6px 0">${esc(x.description)}</div>
+      <div class="kv"><b>Matched</b> ${x.matched.map(pretty).map(esc).join(", ") || "-"}</div>
+      ${x.related.length ? `<div class="kv"><b>Related</b> ${x.related.map(pretty).map(esc).join(", ")}</div>` : ""}
+      ${x.missing.length ? `<div class="kv"><b>Not reported</b> ${x.missing.map(pretty).map(esc).join(", ")}</div>` : ""}
+      <div class="kv"><b>Treatments</b> ${x.treatments.map(esc).join(", ")}</div>
+    </div>`;
+  });
+  h += `<div class="alert warn" style="margin-top:12px">These results are educational only, not a diagnosis. Please see a doctor.</div>`;
+  return h;
+}
+
+// ---------- patients ----------
+async function loadPatients() {
+  $("#patients").innerHTML = `<p><span class="spinner"></span>Loading...</p>`;
+  const ps = await (await fetch("/api/patients")).json();
+  $("#patients").innerHTML = ps.map(p => `<div class="card">
+    <div class="head"><span class="name">${esc(p.name)}</span><span class="muted">age ${p.age}</span></div>
+    <div class="kv"><b>Symptoms</b> ${p.symptoms.map(pretty).map(esc).join(", ")}</div>
+    <div class="kv"><b>Diagnosis</b> <span class="tag ok">${p.diagnoses.map(esc).join(", ") || "-"}</span></div>
+    <div class="kv"><b>Classified</b> ${p.classes.map(c => `<span class="tag ${LEVEL[c] === "danger" ? "bad" : ""}">${esc(pretty(c))}</span>`).join("")}</div>
+    <div class="kv"><b>Treatments</b> ${p.treatments.map(esc).join(", ")}</div></div>`).join("");
+}
+
+// ---------- diseases ----------
+let diseaseData = [];
+async function loadDiseases() {
+  $("#diseases").innerHTML = `<p><span class="spinner"></span>Loading...</p>`;
+  diseaseData = await (await fetch("/api/diseases")).json();
+  renderDiseases();
+}
+function renderDiseases() {
+  const q = $("#dsearch").value.trim().toLowerCase();
+  const list = diseaseData.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q));
+  $("#diseases").innerHTML = list.map(d => `<div class="card">
+    <div class="head"><span class="name">${esc(d.label)}</span>${d.contagious ? `<span class="tag bad">Contagious</span>` : ""}</div>
+    <div class="muted" style="font-size:13.5px;margin:4px 0">${esc(d.description)}</div>
+    ${d.classes.map(c => `<span class="tag">${esc(pretty(c))}</span>`).join("")}
+    <div class="kv"><b>Cause</b> ${esc(d.cause)}</div>
+    <div class="kv"><b>Symptoms</b> ${d.symptoms.map(pretty).map(esc).join(", ")}</div>
+    <div class="kv"><b>Treatments</b> ${d.treatments.map(esc).join(", ")}</div>
+    <div class="kv"><b>SWRL rules</b></div>${d.rules.map(r => `<code>${esc(r)}</code>`).join("")}
+  </div>`).join("") || `<p class="muted">No match.</p>`;
+}
+$("#dsearch").oninput = renderDiseases;
+
+// ---------- analytics ----------
+function hbars(rows) {
+  const max = Math.max(...rows.map(r => +r[1]), 1);
+  return rows.map(r => `<div class="hbar"><span>${esc(pretty(r[0]))}</span><div class="track"><i style="width:${100 * r[1] / max}%"></i></div><span class="pct">${r[1]}</span></div>`).join("");
+}
+async function loadAnalytics() {
+  const a = await (await fetch("/api/analytics")).json();
+  $("#size").innerHTML = Object.entries(a.size).map(([k, v]) => `<div class="stat"><div class="n">${v}</div><div class="l">${esc(k.replace("_", " "))}</div></div>`).join("");
+  $("#a_classes").innerHTML = hbars(a.diseases_per_class);
+  $("#a_symptoms").innerHTML = hbars(a.most_shared_symptoms);
+  $("#a_treat").innerHTML = hbars(a.most_recommended_treatments);
+  $("#a_cats").innerHTML = hbars(a.symptoms_per_category);
+  $("#a_red").innerHTML = hbars(a.red_flag_diseases);
+  $("#a_contagious").innerHTML = `<table><tr><th>Disease</th><th>Cause</th></tr>` +
+    a.contagious_diseases.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("") + `</table>`;
+  $("#a_sim").innerHTML = `<table><tr><th>Disease pair</th><th>Jaccard</th><th>Shared symptoms</th></tr>` +
+    a.similarity.map(r => `<tr><td>${esc(r[0])} ~ ${esc(r[1])}</td><td class="pct">${r[2].toFixed(2)}</td><td>${r[3].map(pretty).map(esc).join(", ")}</td></tr>`).join("") + `</table>`;
+}
+
+// ---------- init ----------
+fetch("/api/meta").then(r => r.json()).then(m => { meta = m; renderGroups(); });
+</script>
+</body>
+</html>
