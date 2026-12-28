@@ -24,7 +24,8 @@ QUERIES = {
     "diseases_per_class": """
         SELECT ?class (COUNT(DISTINCT ?d) AS ?n) WHERE {
             ?class rdfs:subClassOf* hc:Disease .
-            ?d rdf:type ?class .
+            ?sub rdfs:subClassOf* ?class .
+            ?d rdf:type ?sub .
         } GROUP BY ?class ORDER BY DESC(?n)""",
     "most_shared_symptoms": """
         SELECT ?s (COUNT(?d) AS ?n) WHERE {
@@ -55,9 +56,11 @@ QUERIES = {
             ?p hc:has_diagnosis ?d .
         }""",
     "patient_risk_classes": """
-        SELECT ?class (COUNT(?p) AS ?n) WHERE {
-            ?class rdfs:subClassOf hc:Patient .
-            ?p rdf:type ?class .
+        SELECT ?class (COUNT(DISTINCT ?p) AS ?n) WHERE {
+            ?class rdfs:subClassOf* hc:Patient .
+            ?sub rdfs:subClassOf* ?class .
+            ?p rdf:type ?sub .
+            FILTER(?class != hc:Patient)
         } GROUP BY ?class ORDER BY DESC(?n)""",
 }
 
@@ -138,7 +141,7 @@ def report(path=None):
     if inferred:
         print("\n[8] Sample patients - diagnoses inferred by SWRL rules")
         _table(run(world, "patient_diagnoses"), ["Patient", "Diagnosis"])
-        print("\n[9] Patient population by inferred risk class (most specific class only)")
+        print("\n[9] Patient population by inferred risk class")
         _table(run(world, "patient_risk_classes"), ["Class", "Patients"])
     print()
 

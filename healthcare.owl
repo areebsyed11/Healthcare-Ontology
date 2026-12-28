@@ -442,16 +442,6 @@
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Prolonged Fever</rdfs:label>
 </owl:NamedIndividual>
 
-<owl:NamedIndividual rdf:about="#Chills">
-  <rdf:type rdf:resource="#FeverSymptom"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chills</rdfs:label>
-</owl:NamedIndividual>
-
-<owl:NamedIndividual rdf:about="#Sweating">
-  <rdf:type rdf:resource="#FeverSymptom"/>
-  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sweating</rdfs:label>
-</owl:NamedIndividual>
-
 <owl:NamedIndividual rdf:about="#Cough">
   <rdf:type rdf:resource="#RespiratorySymptom"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Cough</rdfs:label>
@@ -679,6 +669,16 @@
 <owl:NamedIndividual rdf:about="#SevereJointPain">
   <rdf:type rdf:resource="#GeneralSymptom"/>
   <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Severe Joint Pain</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Chills">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Chills</rdfs:label>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Sweating">
+  <rdf:type rdf:resource="#GeneralSymptom"/>
+  <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sweating</rdfs:label>
 </owl:NamedIndividual>
 
 <owl:NamedIndividual rdf:about="#Paracetamol">

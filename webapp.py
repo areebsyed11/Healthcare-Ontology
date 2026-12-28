@@ -65,10 +65,16 @@ def meta():
 
 @web.route("/api/diagnose", methods=["POST"])
 def diagnose():
-    body = request.get_json(force=True) or {}
-    names = body.get("symptoms", [])
-    age = body.get("age")
-    age = int(age) if str(age or "").strip().isdigit() else None
+    body = request.get_json(force=True, silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "Expected a JSON object."}), 400
+    names = body.get("symptoms") or []
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        return jsonify({"error": "'symptoms' must be a list of names."}), 400
+    try:
+        age = core.parse_age(body.get("age"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     use_reasoner = body.get("reasoner", True)
 
     with LOCK:
@@ -126,7 +132,7 @@ def patients():
             "age": p.has_age,
             "symptoms": [s.name for s in p.has_symptom],
             "diagnoses": [d.name for d in p.has_diagnosis],
-            "classes": [c.name for c in p.is_a if c is not onto.Patient],
+            "classes": [c.name for c in core.patient_classes(onto, p)],
             "treatments": [core.label(t) for t in p.suggested_treatment],
         } for p in onto.Patient.instances()])
 

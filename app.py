@@ -62,6 +62,29 @@ def load(path=ASSERTED_FILE):
     return world, onto
 
 
+def patient_classes(onto, p):
+    """Every Patient subclass p belongs to, including implied superclasses.
+
+    Pellet's results only list the most specific classes, so a HighRiskPatient
+    would otherwise not show up as IsolationRequiredPatient or DiagnosedPatient.
+    """
+    found = set()
+    for c in p.is_a:
+        found |= c.ancestors()
+    return sorted((c for c in found if c is not onto.Patient and onto.Patient in c.ancestors()),
+                  key=lambda c: c.name)
+
+
+def parse_age(value):
+    """Returns an int in 0-120, or None if blank. Raises ValueError otherwise."""
+    text = "" if value is None else str(value).strip()
+    if not text:
+        return None
+    if not (text.isascii() and text.isdigit() and int(text) <= 120):
+        raise ValueError("Age must be a whole number from 0 to 120.")
+    return int(text)
+
+
 def label(entity):
     return entity.label[0] if entity.label else entity.name
 
@@ -180,10 +203,9 @@ def reason_about_patient(world, onto, user_symptoms, age):
         if age is not None:
             p.has_age = age
         sync_reasoner_pellet(world, infer_property_values=True, debug=0)
-    inferred_classes = [c for c in p.is_a if c is not onto.Patient]
     return {
         "diagnoses": list(p.has_diagnosis),
-        "classes": inferred_classes,
+        "classes": patient_classes(onto, p),
         "treatments": list(p.suggested_treatment),
         "derived_symptoms": [s for s in p.has_symptom if s not in user_symptoms],
     }
@@ -290,8 +312,12 @@ def show_patients(use_reasoner=True):
         path = ASSERTED_FILE
     world, onto = load(path)
     if use_reasoner and path == ASSERTED_FILE:
-        with onto:
-            sync_reasoner_pellet(world, infer_property_values=True, debug=0)
+        try:
+            with onto:
+                sync_reasoner_pellet(world, infer_property_values=True, debug=0)
+        except Exception as e:
+            print(f"(Reasoner unavailable: {e.__class__.__name__}. Is Java installed? "
+                  f"Showing asserted facts only.)")
     print("\n" + LINE)
     print("  SAMPLE PATIENTS - facts inferred by the reasoner")
     print(LINE)
@@ -299,7 +325,7 @@ def show_patients(use_reasoner=True):
         print(f"\n {label(p)} (age {p.has_age})")
         print(f"   Symptoms   : {', '.join(s.name for s in p.has_symptom)}")
         print(f"   Diagnosis  : {', '.join(d.name for d in p.has_diagnosis) or '-'}")
-        print(f"   Classified : {', '.join(c.name for c in p.is_a if c is not onto.Patient) or '-'}")
+        print(f"   Classified : {', '.join(c.name for c in patient_classes(onto, p)) or '-'}")
         print(f"   Treatments : {', '.join(label(t) for t in p.suggested_treatment) or '-'}")
     print("\n" + DISCLAIMER)
 
@@ -329,8 +355,11 @@ def explore_disease(name):
 # Interactive menu
 # ---------------------------------------------------------------------------
 def ask_age():
-    raw = input("Age (optional, press Enter to skip): ").strip()
-    return int(raw) if raw.isdigit() else None
+    while True:
+        try:
+            return parse_age(input("Age (optional, press Enter to skip): "))
+        except ValueError as e:
+            print(e)
 
 
 def interactive(use_reasoner):
@@ -369,17 +398,21 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="Ontology-based medical diagnosis (educational).")
     ap.add_argument("--symptoms", help="comma-separated symptoms for a one-shot diagnosis")
-    ap.add_argument("--age", type=int, help="patient age (enables Pediatric/Elderly reasoning)")
+    ap.add_argument("--age", help="patient age (enables Pediatric/Elderly reasoning)")
     ap.add_argument("--patients", action="store_true", help="show reasoned sample patients")
     ap.add_argument("--analytics", action="store_true", help="print the SPARQL analytics report")
     ap.add_argument("--disease", help="explore one disease")
     ap.add_argument("--no-reasoner", action="store_true", help="skip Pellet (no Java needed)")
     args = ap.parse_args()
+    try:
+        age = parse_age(args.age)
+    except ValueError as e:
+        ap.error(str(e))
 
     ensure_ontology()
     use_reasoner = not args.no_reasoner
     if args.symptoms:
-        diagnose(args.symptoms, args.age, use_reasoner)
+        diagnose(args.symptoms, age, use_reasoner)
     elif args.patients:
         show_patients(use_reasoner)
     elif args.analytics:

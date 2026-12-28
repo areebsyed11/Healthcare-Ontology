@@ -30,7 +30,6 @@ Run:  python builder.py
 """
 
 import os
-import sys
 
 from owlready2 import (
     AllDisjoint, ConstrainedDatatype, DataProperty, FunctionalProperty, Imp,
@@ -168,7 +167,7 @@ KNOWLEDGE_BASE = {
 # Symptom taxonomy (class -> symptom individuals). Cough, Headache and Rash
 # are general symptoms that specific variants roll up to.
 SYMPTOM_CATEGORIES = {
-    "FeverSymptom": ["Fever", "HighFever", "ProlongedFever", "Chills", "Sweating"],
+    "FeverSymptom": ["Fever", "HighFever", "ProlongedFever"],
     "RespiratorySymptom": ["Cough", "MildCough", "DryCough", "CoughWithPhlegm", "CoughAtNight",
                            "ShortnessOfBreath", "Wheezing", "ChestTightness", "RunnyNose",
                            "Sneezing", "SoreThroat"],
@@ -180,7 +179,8 @@ SYMPTOM_CATEGORIES = {
     "CardiovascularSymptom": ["ChestPain", "HighBloodPressure"],
     "MetabolicSymptom": ["ExcessiveThirst", "FrequentUrination", "ExtremeHunger"],
     "EyeSymptom": ["PainBehindEyes", "RedEyes", "BlurredVision", "VisionProblems"],
-    "GeneralSymptom": ["BodyAche", "Fatigue", "Weakness", "SevereJointPain"],
+    "GeneralSymptom": ["BodyAche", "Fatigue", "Weakness", "SevereJointPain",
+                       "Chills", "Sweating"],
 }
 
 # Symptoms that should trigger an "urgent care" warning.
@@ -436,7 +436,9 @@ def main():
             sync_reasoner_pellet(infer_property_values=True, infer_data_property_values=False, debug=0)
     except Exception as e:  # Java missing etc.
         print(f"      Reasoner failed: {e}\n      healthcare.owl is still usable.")
-        sys.exit(0)
+        if os.path.exists(INFERRED_FILE):
+            print("      Warning: the existing healthcare_inferred.owl was NOT updated.")
+        return
     onto.save(file=INFERRED_FILE, format="rdfxml")
     print(f"      Saved inferred ontology -> {os.path.basename(INFERRED_FILE)}")
     print("\nInferred diagnoses for sample patients:")
